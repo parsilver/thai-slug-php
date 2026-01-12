@@ -104,7 +104,7 @@ class SlugBuilder
 
     public function build(): string
     {
-        if (empty($this->text)) {
+        if ($this->text === '') {
             return '';
         }
 

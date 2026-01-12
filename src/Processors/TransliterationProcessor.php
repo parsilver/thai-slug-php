@@ -50,7 +50,7 @@ final readonly class TransliterationProcessor implements ProcessorInterface
      */
     public function process(string $text, array $context = []): string
     {
-        if (empty($text)) {
+        if ($text === '') {
             return '';
         }
 

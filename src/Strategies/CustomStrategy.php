@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Farzai\ThaiSlug\Strategies;
 
+use Farzai\ThaiSlug\Traits\ThaiCharacterMappings;
+
 /**
  * Custom transliteration strategy
  *
@@ -12,8 +14,25 @@ namespace Farzai\ThaiSlug\Strategies;
  */
 class CustomStrategy extends AbstractStrategy
 {
+    use ThaiCharacterMappings;
+
     /** @var array<string, string> */
     private array $customMapping = [];
+
+    /**
+     * @param  array<string, mixed>  $options
+     */
+    public function __construct(array $options = [])
+    {
+        parent::__construct($options);
+
+        // Apply custom mapping from options (moved from validateOptions to fix side-effect)
+        if (isset($options['custom_mapping']) && is_array($options['custom_mapping'])) {
+            /** @var array<string, string> $mapping */
+            $mapping = $options['custom_mapping'];
+            $this->customMapping = $mapping;
+        }
+    }
 
     public function getName(): string
     {
@@ -23,15 +42,12 @@ class CustomStrategy extends AbstractStrategy
     protected function doTransliterate(string $text): string
     {
         // Use custom mapping if provided, otherwise fall back to phonetic
-        $mapping = $this->customMapping ?: $this->getDefaultMapping();
+        $mapping = $this->customMapping !== [] ? $this->customMapping : $this->getDefaultMapping();
 
         $text = strtr($text, $mapping);
 
         // Clean up multiple spaces and normalize
-        $text = preg_replace('/\s+/', ' ', $text) ?? $text;
-        $text = trim($text);
-
-        return $text;
+        return $this->normalizeWhitespace($text);
     }
 
     /**
@@ -46,6 +62,8 @@ class CustomStrategy extends AbstractStrategy
     }
 
     /**
+     * Validate options without side effects
+     *
      * @param  array<string, mixed>  $options
      */
     public function validateOptions(array $options): bool
@@ -53,45 +71,31 @@ class CustomStrategy extends AbstractStrategy
         $validKeys = ['custom_mapping', 'fallback_to_phonetic'];
 
         foreach (array_keys($options) as $key) {
-            if (! in_array($key, $validKeys)) {
+            if (! in_array($key, $validKeys, true)) {
                 return false;
             }
         }
 
-        // Validate custom mapping if provided
-        if (isset($options['custom_mapping'])) {
-            if (! is_array($options['custom_mapping'])) {
-                return false;
-            }
-            /** @var array<string, string> $mapping */
-            $mapping = $options['custom_mapping'];
-            $this->customMapping = $mapping;
+        // Validate custom mapping type if provided
+        if (isset($options['custom_mapping']) && ! is_array($options['custom_mapping'])) {
+            return false;
         }
 
         return true;
     }
 
     /**
+     * Get default phonetic mapping for fallback
+     *
      * @return array<string, string>
      */
     private function getDefaultMapping(): array
     {
-        // Fallback to phonetic mapping if no custom mapping provided
-        return [
-            'ก' => 'k', 'ข' => 'kh', 'ฃ' => 'kh', 'ค' => 'kh', 'ฅ' => 'kh', 'ฆ' => 'kh',
-            'ง' => 'ng', 'จ' => 'ch', 'ฉ' => 'ch', 'ช' => 'ch', 'ซ' => 's', 'ฌ' => 'ch',
-            'ญ' => 'y', 'ฎ' => 'd', 'ฏ' => 't', 'ฐ' => 'th', 'ฑ' => 'th', 'ฒ' => 'th',
-            'ณ' => 'n', 'ด' => 'd', 'ต' => 't', 'ถ' => 'th', 'ท' => 'th', 'ธ' => 'th',
-            'น' => 'n', 'บ' => 'b', 'ป' => 'p', 'ผ' => 'ph', 'ฝ' => 'f', 'พ' => 'ph',
-            'ฟ' => 'f', 'ภ' => 'ph', 'ม' => 'm', 'ย' => 'y', 'ร' => 'r', 'ล' => 'l',
-            'ว' => 'w', 'ศ' => 's', 'ษ' => 's', 'ส' => 's', 'ห' => 'h', 'ฬ' => 'l',
-            'อ' => '', 'ฮ' => 'h',
-            'ะ' => 'a', 'า' => 'a', 'ิ' => 'i', 'ี' => 'i', 'ึ' => 'ue', 'ื' => 'ue',
-            'ุ' => 'u', 'ู' => 'u', 'เ' => 'e', 'แ' => 'ae', 'โ' => 'o', 'ใ' => 'ai',
-            'ไ' => 'ai', 'ำ' => 'am', 'ๅ' => '', 'ๆ' => '', '่' => '', '้' => '',
-            '๊' => '', '๋' => '', '์' => '', 'ั' => 'a',
-            '๐' => '0', '๑' => '1', '๒' => '2', '๓' => '3', '๔' => '4',
-            '๕' => '5', '๖' => '6', '๗' => '7', '๘' => '8', '๙' => '9',
-        ];
+        // Combine all character maps for fallback
+        return array_merge(
+            self::getConsonantMap(),
+            self::getBaseVowelMap(),
+            self::getDigitMap()
+        );
     }
 }

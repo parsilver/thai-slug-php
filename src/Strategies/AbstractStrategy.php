@@ -31,7 +31,7 @@ abstract class AbstractStrategy implements TransliterationStrategyInterface
 
     public function transliterate(string $text): string
     {
-        if (empty($text)) {
+        if ($text === '') {
             return '';
         }
 

@@ -20,8 +20,7 @@ class ThaiSlug
 
     /**
      * Generate a slug from Thai text
-     */
-    /**
+     *
      * @param  array<string, mixed>  $options
      */
     public function generate(string $text, array $options = []): string
@@ -31,8 +30,7 @@ class ThaiSlug
 
     /**
      * Create a new slug builder instance
-     */
-    /**
+     *
      * @param  array<string, mixed>  $options
      */
     public function builder(string $text = '', array $options = []): SlugBuilder
