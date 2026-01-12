@@ -41,7 +41,7 @@ class UrlSafeMaker
 
         $text = trim($text);
 
-        if (empty($text)) {
+        if ($text === '') {
             return '';
         }
 

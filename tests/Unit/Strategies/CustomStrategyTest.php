@@ -316,22 +316,36 @@ describe('CustomStrategy', function () {
     });
 
     describe('Configuration Flexibility', function () {
-        it('allows runtime mapping updates through options validation', function () {
-            $strategy = new CustomStrategy;
-
-            // Test that options validation sets the custom mapping
-            $newOptions = [
+        it('applies custom mapping through constructor options', function () {
+            // Custom mapping should be provided through constructor
+            $options = [
                 'custom_mapping' => [
                     'ก' => 'NEW_K',
                     'ข' => 'NEW_KH',
                 ],
             ];
 
-            expect($strategy->validateOptions($newOptions))->toBeTrue();
+            $strategy = new CustomStrategy($options);
 
-            // After validation, the mapping should be applied
+            // Mapping should be applied from constructor
             expect($strategy->transliterate('ก'))->toBe('NEW_K');
             expect($strategy->transliterate('ข'))->toBe('NEW_KH');
+        });
+
+        it('validates options without side effects', function () {
+            $strategy = new CustomStrategy;
+
+            // validateOptions should only validate, not modify state
+            $newOptions = [
+                'custom_mapping' => [
+                    'ก' => 'NEW_K',
+                ],
+            ];
+
+            expect($strategy->validateOptions($newOptions))->toBeTrue();
+
+            // Strategy should still use default mapping (no side effect)
+            expect($strategy->transliterate('ก'))->toBe('k');
         });
 
         it('preserves fallback behavior when custom mapping is invalid', function () {

@@ -160,7 +160,7 @@ class InvalidConfigurationException extends ThaiSlugException
             }
         }
 
-        if (empty($similarities)) {
+        if ($similarities === []) {
             return null;
         }
 

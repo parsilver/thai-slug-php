@@ -18,15 +18,15 @@ class ThaiNormalizer
      */
     public function normalize(string $text): string
     {
-        if (empty($text)) {
+        if ($text === '') {
             return '';
         }
 
         // Step 1: Basic cleanup and input validation (inlined)
         $text = trim($text);
-        $text = preg_replace('/\s+/', ' ', $text); // normalize whitespace
+        $text = preg_replace('/\s+/', ' ', $text) ?? $text; // normalize whitespace
 
-        if (empty($text)) {
+        if ($text === '') {
             return '';
         }
 
@@ -43,7 +43,7 @@ class ThaiNormalizer
 
         // Step 4: Final whitespace normalization (inlined)
         $text = trim($text);
-        $text = preg_replace('/\s+/', ' ', $text) ?: $text;
+        $text = preg_replace('/\s+/', ' ', $text) ?? $text;
 
         return $text;
     }
@@ -55,7 +55,7 @@ class ThaiNormalizer
      */
     public function isValidThaiSequence(string $text): bool
     {
-        if (empty($text)) {
+        if ($text === '') {
             return true;
         }
 

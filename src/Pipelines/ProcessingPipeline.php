@@ -128,7 +128,7 @@ final class ProcessingPipeline
     {
         $this->enableProfiling = $enable;
 
-        if ($enable && ! $this->profilingData) {
+        if ($enable && $this->profilingData === []) {
             $this->profilingData = [];
         }
 

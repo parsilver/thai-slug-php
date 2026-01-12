@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Farzai\ThaiSlug\Strategies;
 
+use Farzai\ThaiSlug\Traits\ThaiCharacterMappings;
+
 /**
  * Phonetic transliteration strategy
  *
@@ -12,28 +14,7 @@ namespace Farzai\ThaiSlug\Strategies;
  */
 class PhoneticStrategy extends AbstractStrategy
 {
-    private const CONSONANT_MAP = [
-        'ก' => 'k', 'ข' => 'kh', 'ฃ' => 'kh', 'ค' => 'kh', 'ฅ' => 'kh', 'ฆ' => 'kh',
-        'ง' => 'ng', 'จ' => 'ch', 'ฉ' => 'ch', 'ช' => 'ch', 'ซ' => 's', 'ฌ' => 'ch',
-        'ญ' => 'y', 'ฎ' => 'd', 'ฏ' => 't', 'ฐ' => 'th', 'ฑ' => 'th', 'ฒ' => 'th',
-        'ณ' => 'n', 'ด' => 'd', 'ต' => 't', 'ถ' => 'th', 'ท' => 'th', 'ธ' => 'th',
-        'น' => 'n', 'บ' => 'b', 'ป' => 'p', 'ผ' => 'ph', 'ฝ' => 'f', 'พ' => 'ph',
-        'ฟ' => 'f', 'ภ' => 'ph', 'ม' => 'm', 'ย' => 'y', 'ร' => 'r', 'ล' => 'l',
-        'ว' => 'w', 'ศ' => 's', 'ษ' => 's', 'ส' => 's', 'ห' => 'h', 'ฬ' => 'l',
-        'อ' => '', 'ฮ' => 'h',
-    ];
-
-    private const VOWEL_MAP = [
-        'ะ' => 'a', 'า' => 'a', 'ิ' => 'i', 'ี' => 'i', 'ึ' => 'ue', 'ื' => 'ue',
-        'ุ' => 'u', 'ู' => 'u', 'เ' => 'e', 'แ' => 'ae', 'โ' => 'o', 'ใ' => 'ai',
-        'ไ' => 'ai', 'ำ' => 'am', 'ๅ' => '', 'ๆ' => '', '่' => '', '้' => '',
-        '๊' => '', '๋' => '', '์' => '', 'ั' => 'a',
-    ];
-
-    private const DIGIT_MAP = [
-        '๐' => '0', '๑' => '1', '๒' => '2', '๓' => '3', '๔' => '4',
-        '๕' => '5', '๖' => '6', '๗' => '7', '๘' => '8', '๙' => '9',
-    ];
+    use ThaiCharacterMappings;
 
     public function getName(): string
     {
@@ -43,19 +24,16 @@ class PhoneticStrategy extends AbstractStrategy
     protected function doTransliterate(string $text): string
     {
         // Convert Thai digits
-        $text = strtr($text, self::DIGIT_MAP);
+        $text = strtr($text, self::getDigitMap());
 
         // Convert consonants
-        $text = strtr($text, self::CONSONANT_MAP);
+        $text = strtr($text, self::getConsonantMap());
 
         // Convert vowels and tone marks
-        $text = strtr($text, self::VOWEL_MAP);
+        $text = strtr($text, self::getBaseVowelMap());
 
         // Clean up multiple spaces and normalize
-        $text = preg_replace('/\s+/', ' ', $text) ?? $text;
-        $text = trim($text);
-
-        return $text;
+        return $this->normalizeWhitespace($text);
     }
 
     /**
@@ -78,7 +56,7 @@ class PhoneticStrategy extends AbstractStrategy
         $validKeys = ['preserve_tone_marks', 'preserve_digits'];
 
         foreach (array_keys($options) as $key) {
-            if (! in_array($key, $validKeys)) {
+            if (! in_array($key, $validKeys, true)) {
                 return false;
             }
         }

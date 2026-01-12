@@ -28,7 +28,7 @@ class Transliterator
      */
     public function transliterate(string $text, ?string $strategy = null, array $options = []): string
     {
-        if (empty($text)) {
+        if ($text === '') {
             return '';
         }
 
